@@ -8,7 +8,7 @@ class ScoreTest {
 
     @Test
     void scoreOfFive() {
-        assertEquals(5 * App.K + App.C, App.score(5));
+        assertEquals(48, App.score(5));
     }
 
     @Test
