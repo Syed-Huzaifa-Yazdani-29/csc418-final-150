@@ -28,7 +28,7 @@ public class App {
         server.createContext("/multiply", ex -> calc(ex, "multiply"));
         server.createContext("/divide", ex -> calc(ex, "divide"));
         server.createContext("/metrics", App::metrics);
-        // TODO (R1): add the /score endpoint with your personal formula
+        server.createContext("/score", App::score);
 
         server.start();
         System.out.println("ShopCalc running on port 8080");
@@ -49,6 +49,31 @@ public class App {
             send(ex, path, 200, r + "\n");
         } catch (RuntimeException e) {
             send(ex, path, 400, "Error: " + e.getMessage() + "\n");
+        }
+    }
+    
+    
+    static final int K = 8;
+    static final int C = 7;
+
+    /** Personal formula for R1: 8x + 7. */
+    static int score(int x) {
+       return x * K + C;
+    }
+    
+    /** GET /score?x=N -> 8N + 7, or HTTP 400 if x is missing, empty or non-numeric. */
+    private static void score(HttpExchange ex) throws IOException {
+        String path = "/score";
+        String raw = query(ex.getRequestURI().getRawQuery()).get("x");
+        if (raw == null || raw.isBlank()) {
+            send(ex, path, 400, "Error: missing parameter x\n");
+            return;
+        }
+        try {
+            int x = Integer.parseInt(raw.trim());
+            send(ex, path, 200, score(x) + "\n");
+        } catch (NumberFormatException e) {
+            send(ex, path, 400, "Error: x must be an integer\n");
         }
     }
 
